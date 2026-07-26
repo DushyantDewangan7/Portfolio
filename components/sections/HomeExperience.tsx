@@ -7,7 +7,6 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { experience, profile, projects, stackGroups } from "@/lib/portfolio";
-import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { TOTAL_SCROLL_PX } from "@/lib/cameraKeyframes";
 
@@ -86,14 +85,9 @@ function HeroOverlay() {
               </span>
             ))}
           </h1>
-          <div className="hero-summary mt-7 flex flex-col gap-5 text-base text-[var(--muted)] md:text-lg">
-            <p className="hero-pitch rounded-md bg-black/55 p-4 backdrop-blur-md ring-1 ring-white/10">
-              {profile.pitch}
-            </p>
-            <div>
-              <MagneticButton href="#work">Begin journey</MagneticButton>
-            </div>
-          </div>
+          <p className="hero-pitch hero-summary mt-7 rounded-md bg-black/55 p-4 text-base text-[var(--muted)] backdrop-blur-md ring-1 ring-white/10 md:text-lg">
+            {profile.pitch}
+          </p>
         </div>
       </div>
       <div className="hero-scroll-cue pointer-events-none absolute bottom-10 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 whitespace-nowrap font-[family-name:var(--font-mono)] text-xs uppercase text-[var(--muted)]">
