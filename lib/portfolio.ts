@@ -6,6 +6,8 @@ export const profile = {
   phone: "+91 9179739066",
   github: "https://github.com/DushyantDewangan7",
   linkedin: "https://www.linkedin.com/in/dushyant-dewangan-951284246/",
+  // Google Drive link, so the resume can be updated in Drive without redeploying.
+  resume: "https://drive.google.com/file/d/1JhcK4z3WJZog0QLj37X7oMCgCV3T19Xd/view",
   pitch:
     "I build backend systems, agentic AI workflows, and full-stack products that turn high-volume operations into clear software.",
 };

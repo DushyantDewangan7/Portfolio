@@ -88,6 +88,24 @@ function HeroOverlay() {
           <p className="hero-pitch hero-summary mt-7 rounded-md bg-black/55 p-4 text-base text-[var(--muted)] backdrop-blur-md ring-1 ring-white/10 md:text-lg">
             {profile.pitch}
           </p>
+          <div className="hero-actions relative mt-6 flex flex-wrap gap-3">
+            <a
+              className="rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[#04100c] shadow-[0_0_38px_rgba(67,230,189,.24)] transition hover:bg-white"
+              data-cursor="focus"
+              href={profile.resume}
+              rel="noreferrer"
+              target="_blank"
+            >
+              View resume ↗
+            </a>
+            <Link
+              className="rounded-lg border border-white/20 bg-black/40 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              data-cursor="focus"
+              href="/work"
+            >
+              See the work
+            </Link>
+          </div>
         </div>
       </div>
       <div className="hero-scroll-cue pointer-events-none absolute bottom-10 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 whitespace-nowrap font-[family-name:var(--font-mono)] text-xs uppercase text-[var(--muted)]">
@@ -297,6 +315,14 @@ function ContactOverlay() {
               target="_blank"
             >
               LinkedIn
+            </motion.a>
+            <motion.a
+              whileHover={{ skewX: -10, x: 6 }}
+              href={profile.resume}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Resume
             </motion.a>
             <motion.a
               className="break-all"

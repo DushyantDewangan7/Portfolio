@@ -22,6 +22,7 @@ export default function ContactPage() {
               ["Phone", profile.phone, `tel:${profile.phone.replace(/\s/g, "")}`],
               ["GitHub", "DushyantDewangan7", profile.github],
               ["LinkedIn", "dushyant-dewangan", profile.linkedin],
+              ["Resume", "View resume (PDF)", profile.resume],
             ].map(([label, value, href]) => (
               <a
                 className="block border-t border-[var(--line)] py-5 transition hover:text-[var(--accent)]"
