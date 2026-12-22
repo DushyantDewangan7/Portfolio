@@ -6,7 +6,7 @@ import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { experience, profile, projects, stackGroups } from "@/lib/portfolio";
+import { experience, featuredProjects, profile, projects, stackGroups } from "@/lib/portfolio";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { TOTAL_SCROLL_PX } from "@/lib/cameraKeyframes";
 
@@ -142,20 +142,37 @@ function StackOverlay() {
   return (
     <div className="relative h-full w-full">
       <div className="overlay-container overlay-container--stack-mobile">
-        <div className="overlay-content">
-          <div className="rounded-xl bg-black/55 p-6 ring-1 ring-white/10 md:p-9">
+        <div className="overlay-content overlay-content--stack">
+          <div className="stack-card rounded-xl bg-black/55 p-6 ring-1 ring-white/10 md:p-8">
             <p className="section-kicker mb-3">02 / Inside the galaxy</p>
             <h2
-              className="text-3xl font-bold text-white md:text-5xl"
+              className="text-3xl font-bold text-white md:text-4xl"
               style={{ textShadow: "0 2px 14px rgba(0,0,0,0.55)" }}
             >
               Tools with a job to do.
             </h2>
-            <p className="mt-5 leading-7 text-[var(--muted)]">
-              The logos drifting around you are the working stack — hover any one to read its name.
-              React, TypeScript, Node, Next.js, Python, PostgreSQL, Tailwind, Docker. Each one earned
-              its place.
+            <p className="stack-copy mt-4 text-sm leading-6 text-[var(--muted)]">
+              The logos orbiting beside you are the working stack — hover one to read its name.
             </p>
+            <dl className="stack-groups mt-5 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              {stackGroups.map((group) => (
+                <div key={group.label}>
+                  <dt className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
+                    {group.label}
+                  </dt>
+                  <dd className="mt-1.5 flex flex-wrap gap-1.5">
+                    {group.items.map((item) => (
+                      <span
+                        className="rounded border border-white/12 bg-white/[0.03] px-2 py-0.5 text-xs text-white/80"
+                        key={item}
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>
@@ -176,7 +193,7 @@ function ProjectsOverlay() {
             Products under pressure.
           </h2>
           <div className="projects-grid mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {projects.map((project, index) => (
+            {featuredProjects.map((project, index) => (
               <article
                 key={project.slug}
                 className="project-card group flex flex-col justify-between rounded-xl border border-white/12 bg-black/55 p-5 transition hover:border-[var(--accent)]/60"
@@ -210,6 +227,15 @@ function ProjectsOverlay() {
               </article>
             ))}
           </div>
+          {projects.length > featuredProjects.length ? (
+            <Link
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white/80 transition hover:text-[var(--accent)]"
+              data-cursor="focus"
+              href="/work"
+            >
+              See all {projects.length} projects <span aria-hidden>→</span>
+            </Link>
+          ) : null}
         </div>
       </div>
     </div>

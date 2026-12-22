@@ -8,7 +8,7 @@ export default function WorkPage() {
     <InnerPage
       kicker="Selected work"
       title="Builds with a real backend."
-      intro="Creative analysis, real-time products, secure tools, and algorithmic trading systems presented as compact case studies."
+      intro="Grounded RAG, event-driven platforms, agent tooling, real-time products, and trading systems presented as compact case studies."
     >
       <div className="container-grid gap-y-6 border-y border-[var(--line)] py-12">
         {projects.map((project, index) => (
@@ -19,11 +19,13 @@ export default function WorkPage() {
           >
             <div className="relative min-h-[260px] overflow-hidden">
               <Image
-                alt=""
-                className="object-cover transition duration-700 group-hover:scale-105"
+                alt={project.image ? `Screenshot of ${project.name}` : ""}
+                className={`transition duration-700 group-hover:scale-105 ${
+                  project.image ? "object-cover object-left-top" : "object-cover"
+                }`}
                 fill
                 sizes="(max-width: 768px) 100vw, 42vw"
-                src="/textures/signal-studio.webp"
+                src={project.image ?? "/textures/signal-studio.webp"}
               />
             </div>
             <div className="p-6 md:p-9">
