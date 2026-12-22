@@ -32,6 +32,15 @@ export function MainNav() {
               {link.label}
             </Link>
           ))}
+          <a
+            className="ml-1 hidden rounded-md border border-[var(--accent)]/50 px-2 py-1.5 text-[var(--accent)] transition hover:bg-[var(--accent)] hover:text-[#04100c] sm:inline-block md:px-3"
+            data-cursor="focus"
+            href={profile.resume}
+            rel="noreferrer"
+            target="_blank"
+          >
+            Resume
+          </a>
         </div>
       </nav>
     </header>

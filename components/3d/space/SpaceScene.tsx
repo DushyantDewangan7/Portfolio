@@ -7,7 +7,7 @@ import { Stars } from "@react-three/drei";
 import * as THREE from "three";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { useScrollCamera } from "@/hooks/useScrollCamera";
-import { cameraKeyframes } from "@/lib/cameraKeyframes";
+import { cameraKeyframes, SCENES } from "@/lib/cameraKeyframes";
 import Starfield from "./Starfield";
 import BlackHole from "./BlackHole";
 import MilkyWay from "./MilkyWay";
@@ -107,7 +107,10 @@ export default function SpaceScene({ triggerSelector }: Props) {
         </SceneGate>
 
         <SceneGate start={0.45} end={0.65}>
-          <TechStackOrbit position={[-2, 0, 145]} />
+          {/* On phones the skills card fills the screen, so the logo rings would only sit behind it. */}
+          {!mobile && (
+            <TechStackOrbit position={[-2, 0, 145]} facing={cameraKeyframes[SCENES.stack].position} />
+          )}
         </SceneGate>
 
         {/* Earth carries through the projects scene AND the contact "landing" scene at full scroll.

@@ -145,6 +145,10 @@ textarea {
   max-width: 560px;
 }
 
+.overlay-content--stack {
+  max-width: 640px;
+}
+
 .overlay-content--contact {
   max-height: 100%;
   max-width: 520px;
@@ -279,6 +283,35 @@ textarea {
   }
 
   .overlay-content--projects::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Stack scene on phones: the 3D logo rings are off (they would sit behind the card),
+     so the skills list is the content and scrolls inside the card when it is taller
+     than the screen. */
+  .overlay-container--stack-mobile {
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .overlay-content--stack {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .overlay-content--stack::-webkit-scrollbar {
+    display: none;
+  }
+
+  .stack-card {
+    padding: 1.25rem;
+  }
+
+  .stack-copy {
     display: none;
   }
 

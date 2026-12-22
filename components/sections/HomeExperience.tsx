@@ -2,12 +2,12 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { FormEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { experience, profile, projects, stackGroups } from "@/lib/portfolio";
+import { experience, featuredProjects, profile, projects, stackGroups } from "@/lib/portfolio";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { ContactForm } from "@/components/sections/ContactForm";
 import { TOTAL_SCROLL_PX } from "@/lib/cameraKeyframes";
 
 const SpaceScene = dynamic(() => import("@/components/3d/space/SpaceScene"), {
@@ -88,6 +88,24 @@ function HeroOverlay() {
           <p className="hero-pitch hero-summary mt-7 rounded-md bg-black/55 p-4 text-base text-[var(--muted)] backdrop-blur-md ring-1 ring-white/10 md:text-lg">
             {profile.pitch}
           </p>
+          <div className="hero-actions relative mt-6 flex flex-wrap gap-3">
+            <a
+              className="rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-[#04100c] shadow-[0_0_38px_rgba(67,230,189,.24)] transition hover:bg-white"
+              data-cursor="focus"
+              href={profile.resume}
+              rel="noreferrer"
+              target="_blank"
+            >
+              View resume ↗
+            </a>
+            <Link
+              className="rounded-lg border border-white/20 bg-black/40 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+              data-cursor="focus"
+              href="/work"
+            >
+              See the work
+            </Link>
+          </div>
         </div>
       </div>
       <div className="hero-scroll-cue pointer-events-none absolute bottom-10 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3 whitespace-nowrap font-[family-name:var(--font-mono)] text-xs uppercase text-[var(--muted)]">
@@ -142,20 +160,37 @@ function StackOverlay() {
   return (
     <div className="relative h-full w-full">
       <div className="overlay-container overlay-container--stack-mobile">
-        <div className="overlay-content">
-          <div className="rounded-xl bg-black/55 p-6 ring-1 ring-white/10 md:p-9">
+        <div className="overlay-content overlay-content--stack">
+          <div className="stack-card rounded-xl bg-black/55 p-6 ring-1 ring-white/10 md:p-8">
             <p className="section-kicker mb-3">02 / Inside the galaxy</p>
             <h2
-              className="text-3xl font-bold text-white md:text-5xl"
+              className="text-3xl font-bold text-white md:text-4xl"
               style={{ textShadow: "0 2px 14px rgba(0,0,0,0.55)" }}
             >
               Tools with a job to do.
             </h2>
-            <p className="mt-5 leading-7 text-[var(--muted)]">
-              The logos drifting around you are the working stack — hover any one to read its name.
-              React, TypeScript, Node, Next.js, Python, PostgreSQL, Tailwind, Docker. Each one earned
-              its place.
+            <p className="stack-copy mt-4 text-sm leading-6 text-[var(--muted)]">
+              The logos orbiting beside you are the working stack — hover one to read its name.
             </p>
+            <dl className="stack-groups mt-5 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+              {stackGroups.map((group) => (
+                <div key={group.label}>
+                  <dt className="font-[family-name:var(--font-mono)] text-[11px] uppercase tracking-[0.12em] text-[var(--accent)]">
+                    {group.label}
+                  </dt>
+                  <dd className="mt-1.5 flex flex-wrap gap-1.5">
+                    {group.items.map((item) => (
+                      <span
+                        className="rounded border border-white/12 bg-white/[0.03] px-2 py-0.5 text-xs text-white/80"
+                        key={item}
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </div>
@@ -176,7 +211,7 @@ function ProjectsOverlay() {
             Products under pressure.
           </h2>
           <div className="projects-grid mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-            {projects.map((project, index) => (
+            {featuredProjects.map((project, index) => (
               <article
                 key={project.slug}
                 className="project-card group flex flex-col justify-between rounded-xl border border-white/12 bg-black/55 p-5 transition hover:border-[var(--accent)]/60"
@@ -210,6 +245,15 @@ function ProjectsOverlay() {
               </article>
             ))}
           </div>
+          {projects.length > featuredProjects.length ? (
+            <Link
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white/80 transition hover:text-[var(--accent)]"
+              data-cursor="focus"
+              href="/work"
+            >
+              See all {projects.length} projects <span aria-hidden>→</span>
+            </Link>
+          ) : null}
         </div>
       </div>
     </div>
@@ -218,11 +262,6 @@ function ProjectsOverlay() {
 
 function ContactOverlay() {
   const [time, setTime] = useState("");
-  const [submissionState, setSubmissionState] = useState<"idle" | "sending" | "success" | "error">(
-    "idle",
-  );
-  const [submissionMessage, setSubmissionMessage] = useState("");
-
   useEffect(() => {
     const update = () =>
       setTime(
@@ -237,42 +276,6 @@ function ContactOverlay() {
     const id = window.setInterval(update, 1000);
     return () => window.clearInterval(id);
   }, []);
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const formData = new FormData(form);
-
-    setSubmissionState("sending");
-    setSubmissionMessage("");
-
-    try {
-      const response = await fetch("/api/contact", {
-        body: JSON.stringify({
-          company: formData.get("company"),
-          email: formData.get("email"),
-          message: formData.get("message"),
-          name: formData.get("name"),
-        }),
-        headers: { "Content-Type": "application/json" },
-        method: "POST",
-      });
-      const result = (await response.json()) as { message?: string };
-
-      if (!response.ok) {
-        throw new Error(result.message || "The message could not be sent.");
-      }
-
-      form.reset();
-      setSubmissionState("success");
-      setSubmissionMessage(result.message || "Thanks — your message has been sent.");
-    } catch (error) {
-      setSubmissionState("error");
-      setSubmissionMessage(
-        error instanceof Error ? error.message : "The message could not be sent.",
-      );
-    }
-  }
 
   return (
     <div className="pointer-events-none relative h-full w-full">
@@ -295,77 +298,7 @@ function ContactOverlay() {
             Got a hard problem? An agentic workflow that needs to ship? Drop a line — I read every
             message within 24 hours.
           </p>
-          <form
-            className="contact-form mt-7 grid w-full gap-3 rounded-2xl border border-white/[0.08] p-8 text-left"
-            style={{
-              background: "rgba(10, 12, 20, 0.92)",
-              boxShadow: "0 20px 60px rgba(0, 0, 0, 0.5)",
-            }}
-            onSubmit={handleSubmit}
-          >
-            <label className="sr-only" aria-hidden>
-              Company
-              <input autoComplete="off" name="company" tabIndex={-1} />
-            </label>
-            <label className="relative">
-              <input
-                autoComplete="name"
-                className="contact-field peer h-14 w-full rounded-lg border border-white/[0.12] bg-white/[0.03] px-4 pt-5 text-[15px] text-white outline-none transition focus:border-[var(--accent)]"
-                maxLength={100}
-                name="name"
-                placeholder=" "
-                required
-              />
-              <span className="pointer-events-none absolute left-4 top-4 text-sm text-[var(--muted)] transition peer-focus:top-1.5 peer-focus:text-xs peer-valid:top-1.5 peer-valid:text-xs">
-                Name
-              </span>
-            </label>
-            <label className="relative">
-              <input
-                autoComplete="email"
-                className="contact-field peer h-14 w-full rounded-lg border border-white/[0.12] bg-white/[0.03] px-4 pt-5 text-[15px] text-white outline-none transition focus:border-[var(--accent)]"
-                maxLength={254}
-                name="email"
-                placeholder=" "
-                required
-                type="email"
-              />
-              <span className="pointer-events-none absolute left-4 top-4 text-sm text-[var(--muted)] transition peer-focus:top-1.5 peer-focus:text-xs peer-valid:top-1.5 peer-valid:text-xs">
-                Email
-              </span>
-            </label>
-            <label className="relative">
-              <textarea
-                className="contact-textarea peer min-h-28 w-full rounded-lg border border-white/[0.12] bg-white/[0.03] px-4 pt-6 text-[15px] text-white outline-none transition focus:border-[var(--accent)]"
-                maxLength={5000}
-                name="message"
-                placeholder=" "
-                required
-              />
-              <span className="pointer-events-none absolute left-4 top-4 text-sm text-[var(--muted)] transition peer-focus:top-1.5 peer-focus:text-xs peer-valid:top-1.5 peer-valid:text-xs">
-                Project
-              </span>
-            </label>
-            <button
-              className="contact-submit mt-1 rounded-lg border border-[var(--accent)] bg-[var(--accent)] px-5 py-3 font-semibold text-[#04100c] shadow-[0_0_38px_rgba(67,230,189,.24)] transition hover:bg-white disabled:cursor-wait disabled:opacity-60"
-              data-cursor="focus"
-              disabled={submissionState === "sending"}
-              type="submit"
-            >
-              {submissionState === "sending" ? "Sending…" : "Send signal"}
-            </button>
-            {submissionMessage ? (
-              <p
-                aria-live="polite"
-                className={`contact-status text-sm ${
-                  submissionState === "success" ? "text-[var(--accent)]" : "text-[#ff9a7d]"
-                }`}
-                role="status"
-              >
-                {submissionMessage}
-              </p>
-            ) : null}
-          </form>
+          <ContactForm className="mt-7" />
           <div className="contact-links mt-6 flex flex-wrap items-center gap-5 text-sm font-semibold text-white">
             <motion.a
               whileHover={{ skewX: -10, x: 6 }}
@@ -382,6 +315,14 @@ function ContactOverlay() {
               target="_blank"
             >
               LinkedIn
+            </motion.a>
+            <motion.a
+              whileHover={{ skewX: -10, x: 6 }}
+              href={profile.resume}
+              rel="noreferrer"
+              target="_blank"
+            >
+              Resume
             </motion.a>
             <motion.a
               className="break-all"
@@ -532,6 +473,7 @@ function ReducedFallback() {
             {profile.email}
           </a>
         </p>
+        <ContactForm className="mt-8 max-w-xl" />
       </section>
     </div>
   );

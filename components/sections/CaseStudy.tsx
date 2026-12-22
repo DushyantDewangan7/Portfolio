@@ -3,10 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { gsap } from "@/lib/gsap";
-import { projects } from "@/lib/portfolio";
+import { type Project, projects } from "@/lib/portfolio";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-
-type Project = (typeof projects)[number];
 
 export function CaseStudy({ project }: { project: Project }) {
   const root = useRef<HTMLElement>(null);
@@ -59,22 +57,63 @@ export function CaseStudy({ project }: { project: Project }) {
           </div>
         </div>
       </div>
+      {project.image ? (
+        <div className="container-grid pt-16">
+          <figure className="col-span-12 overflow-hidden rounded-xl border border-[var(--line)] bg-black/40 shadow-[0_30px_80px_rgba(0,0,0,0.45)]">
+            <div className="flex items-center gap-2 border-b border-[var(--line)] px-4 py-3">
+              <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+              <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+              {project.href ? (
+                <span className="ml-3 truncate font-[family-name:var(--font-mono)] text-xs text-[var(--muted)]">
+                  {project.href.replace(/^https?:\/\//, "")}
+                </span>
+              ) : null}
+            </div>
+            <Image
+              alt={`Screenshot of ${project.name}`}
+              className="h-auto w-full"
+              height={900}
+              sizes="(max-width: 1400px) 100vw, 1400px"
+              src={project.image}
+              width={1440}
+            />
+          </figure>
+        </div>
+      ) : null}
       <div className="container-grid gap-y-10 py-16">
           <div className="col-span-12 md:col-span-4">
           <div className="sticky top-32">
             <p className="text-xl leading-8 text-[var(--muted)]">{project.summary}</p>
-            {"href" in project && project.href ? (
-              <a
-                className="mt-6 inline-flex border-b border-[var(--accent)] pb-1 font-semibold text-[var(--accent)] transition hover:text-white"
-                href={project.href}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {project.href.includes("github.com") ? "View repository" : "Visit project"}
-                <span aria-hidden className="ml-2">
-                  ↗
-                </span>
-              </a>
+            {project.href || project.repo ? (
+              <div className="mt-6 flex flex-wrap gap-6">
+                {project.href ? (
+                  <a
+                    className="inline-flex border-b border-[var(--accent)] pb-1 font-semibold text-[var(--accent)] transition hover:text-white"
+                    href={project.href}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    Visit live site
+                    <span aria-hidden className="ml-2">
+                      ↗
+                    </span>
+                  </a>
+                ) : null}
+                {project.repo ? (
+                  <a
+                    className="inline-flex border-b border-white/40 pb-1 font-semibold text-white/80 transition hover:border-[var(--accent)] hover:text-[var(--accent)]"
+                    href={project.repo}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    View repository
+                    <span aria-hidden className="ml-2">
+                      ↗
+                    </span>
+                  </a>
+                ) : null}
+              </div>
             ) : null}
           </div>
         </div>
